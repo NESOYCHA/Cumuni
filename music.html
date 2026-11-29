@@ -160,6 +160,13 @@
   .highlights { margin: 12px 0 28px; }
   .highlights p { white-space: pre-line; overflow-wrap: anywhere; }
   #pick a { color: var(--accent); }
+  #history { margin: 20px 0; }
+  #history h2 { font-size: 18px; font-weight: 500; }
+  #history ol { list-style: none; }
+  #history a { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  #history img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+  #history strong, #history small { display: block; overflow-wrap: anywhere; }
+  #history small { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -183,6 +190,10 @@
       </span>
     </a>
 
+    <section id="history" hidden>
+      <h2>Недавно слушал</h2>
+      <ol></ol>
+    </section>
     <a class="recommend" href="/#recommend">Посоветовать трек ↗</a>
     <div class="charts highlights">
       <section><h2 class="label">Мой выбор</h2><p id="pick">Загружаю…</p></section>
@@ -259,9 +270,22 @@
   async function showRecent() {
     const line = document.getElementById('recent');
     try {
-      const response = await fetch('/api/nowplaying');
+      const response = await fetch('/api/nowplaying?history=1');
       if (!response.ok) throw new Error();
       const track = await response.json();
+      const history = document.getElementById('history');
+      const rows = (track.history || []).map(item => {
+        const row = document.createElement('li');
+        const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+        row.innerHTML = `<a href="${esc(item.url)}" target="_blank" rel="noopener">
+          ${item.cover ? '<img alt="" src="' + esc(item.cover) + '">' : ''}
+          <span><strong>${esc(item.title)}</strong><small>${esc(item.artist)} · ${esc(time)}</small></span></a>`;
+        const image = row.querySelector('img');
+        if (image) image.onerror = () => image.remove();
+        return row;
+      });
+      history.querySelector('ol').replaceChildren(...rows);
+      history.hidden = !rows.length;
       line.hidden = !track.title || (!track.playing && !track.playedAt);
       if (line.hidden) return;
       const when = track.playing ? 'Сейчас играет' :

@@ -7,6 +7,7 @@ const LFM = "https://ws.audioscrobbler.com/2.0/";
 
 export async function onRequest(context) {
   const env = context.env;
+  const includeHistory = new URL(context.request.url).searchParams.get("history") === "1";
 
   // ── Основной источник: Last.fm ──
   const key = env.LASTFM_KEY?.trim();
@@ -14,27 +15,34 @@ export async function onRequest(context) {
   if (key) {
     try {
       const url = LFM + "?method=user.getrecenttracks&user=" + encodeURIComponent(lastFmUser)
-        + "&api_key=" + encodeURIComponent(key) + "&format=json&limit=1";
+        + "&api_key=" + encodeURIComponent(key) + "&format=json&limit=" + (includeHistory ? 6 : 1);
       const data = await get(url, {});
       const t = data?.recenttracks?.track;
-      const track = Array.isArray(t) ? t[0] : t;
-
-      if (track?.name) {
-        const artist = track.artist?.["#text"] || track.artist?.name || "";
-        return json({
-          playing: track["@attr"]?.nowplaying === "true",
-          playedAt: Number(track.date?.uts) || null,
-          title: track.name,
-          artist,
-          url: "https://open.spotify.com/search/" + encodeURIComponent(artist + " " + track.name),
-          cover: pickCover(track.image) || await findArtwork(artist, track.name),
-        });
+      const tracks = (Array.isArray(t) ? t : [t]).filter(track => track?.name);
+      if (tracks.length) {
+        const entries = includeHistory
+          ? [tracks[0], ...tracks.slice(1).filter(track => Number(track.date?.uts) > 0).slice(0, 5)]
+          : [tracks[0]];
+        const [current, ...history] = await Promise.all(entries.map(formatTrack));
+        return json(includeHistory ? { ...current, history } : current);
       }
     } catch {
       // Источник временно недоступен.
     }
   }
   return json({ playing: false });
+}
+
+async function formatTrack(track) {
+  const artist = track.artist?.["#text"] || track.artist?.name || "";
+  return {
+    playing: track["@attr"]?.nowplaying === "true",
+    playedAt: Number(track.date?.uts) || null,
+    title: track.name,
+    artist,
+    url: "https://open.spotify.com/search/" + encodeURIComponent(artist + " " + track.name),
+    cover: pickCover(track.image) || await findArtwork(artist, track.name),
+  };
 }
 
 const PLACEHOLDER = "2a96cbd8b46e442fc41c2b86b821562f";
