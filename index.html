@@ -484,6 +484,7 @@
     .nick::after { display: none; }
     .nick.show::after { display: block; margin: 0; }
   }
+  .recommend { display: block; margin: 0 0 18px auto; padding: 10px 14px; color: var(--accent); font: inherit; background: transparent; border: 1px solid var(--line); border-radius: 18px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -521,6 +522,7 @@
         </div>
         <span class="np-arr">→</span>
       </a>
+      <button class="recommend" type="button">Посоветовать трек ↗</button>
       <div class="contacts">
         <a href="https://t.me/cumuni" target="_blank" rel="noopener">
           <svg class="c-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
@@ -602,6 +604,16 @@
       panel.classList.add('active');
     });
   });
+
+  function recommendTrack() {
+    document.querySelector('[data-panel="guest"]').click();
+    const message = document.querySelector('#gbForm textarea');
+    if (!message.value) message.value = 'Советую послушать: ';
+    message.focus();
+    message.setSelectionRange(message.value.length, message.value.length);
+  }
+  document.querySelector('.recommend').addEventListener('click', recommendTrack);
+  if (location.hash === '#recommend') recommendTrack();
 
   // ── Часы (Оренбург, UTC+5) ──
   function tick() {

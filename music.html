@@ -156,6 +156,10 @@
   .charts .artists { margin-bottom: 0; }
   #recent:not([hidden]) { border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
   #recent img { width: 84px; height: 84px; }
+  .recommend { display: inline-block; padding: 10px 0; color: var(--accent); }
+  .highlights { margin: 12px 0 28px; }
+  .highlights p { white-space: pre-line; overflow-wrap: anywhere; }
+  #pick a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -179,6 +183,11 @@
       </span>
     </a>
 
+    <a class="recommend" href="/#recommend">Посоветовать трек ↗</a>
+    <div class="charts highlights">
+      <section><h2 class="label">Мой выбор</h2><p id="pick">Загружаю…</p></section>
+      <section><h2 class="label">Недельный итог</h2><p id="week">Загружаю…</p></section>
+    </div>
     <label class="period">Период
       <select id="period"><option value="7day">Неделя</option><option value="1month">Месяц</option></select>
     </label>
@@ -275,6 +284,34 @@
       line.hidden = true;
     }
   }
+  async function loadHighlights() {
+    const pick = document.getElementById('pick');
+    const week = document.getElementById('week');
+    try {
+      const res = await fetch('/api/highlights');
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (data.pick) {
+        const link = document.createElement('a');
+        link.textContent = data.pick.artist + ' — ' + data.pick.title;
+        link.href = 'https://open.spotify.com/search/' + encodeURIComponent(link.textContent);
+        pick.replaceChildren(link, document.createTextNode('\n' + data.pick.note));
+      } else pick.textContent = data.pickError ? 'Выбор временно недоступен.' : 'Пока без закреплённого трека.';
+      const w = data.week;
+      if (!w) { week.textContent = 'Сравнение пока недоступно.'; return; }
+      const date = sec => new Date(sec * 1000).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+      const lines = [date(w.from) + ' — ' + date(w.to - 1)];
+      if (w.empty) lines.push('За эту неделю прослушиваний пока нет.');
+      else {
+        lines.push(w.newcomers.length ? 'Вошли в топ-5: ' + w.newcomers.join(', ') : 'Состав топ-5 сохранился.');
+        lines.push(w.rise ? 'Подъём недели: ' + w.rise.artist + ' — ' + w.rise.title + ' (↑' + w.rise.gain + ')' : 'Треки из прошлого чарта не поднялись выше.');
+      }
+      week.textContent = lines.join('\n');
+    } catch {
+      pick.textContent = week.textContent = 'Временно недоступно.';
+    }
+  }
+  loadHighlights();
   showRecent();
   setInterval(showRecent, 30000);
   load();
