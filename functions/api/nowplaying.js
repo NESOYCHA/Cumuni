@@ -1,3 +1,5 @@
+import { lastFmUser } from "../../lib/music-profile.js";
+
 // Cloudflare Pages Function: что сейчас играет.
 // Секреты задаются в панели Cloudflare (Settings → Variables and secrets).
 
@@ -7,12 +9,11 @@ export async function onRequest(context) {
   const env = context.env;
 
   // ── Основной источник: Last.fm ──
-  const user = env.LASTFM_USER?.trim();
   const key = env.LASTFM_KEY?.trim();
 
-  if (user && key) {
+  if (key) {
     try {
-      const url = LFM + "?method=user.getrecenttracks&user=" + encodeURIComponent(user)
+      const url = LFM + "?method=user.getrecenttracks&user=" + encodeURIComponent(lastFmUser)
         + "&api_key=" + encodeURIComponent(key) + "&format=json&limit=1";
       const data = await get(url, {});
       const t = data?.recenttracks?.track;

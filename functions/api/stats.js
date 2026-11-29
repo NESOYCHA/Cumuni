@@ -1,16 +1,16 @@
+import { lastFmUser } from "../../lib/music-profile.js";
+
 // Cloudflare Pages Function: музыкальная статистика из Last.fm.
-// Использует те же переменные LASTFM_USER и LASTFM_KEY, что уже заданы.
 
 const LFM = "https://ws.audioscrobbler.com/2.0/";
 
 export async function onRequest(context) {
   const env = context.env;
-  const user = env.LASTFM_USER?.trim();
   const key = env.LASTFM_KEY?.trim();
-  if (!user || !key) return json({ error: "not configured" }, 500);
+  if (!key) return json({ error: "not configured" }, 500);
 
   const period = new URL(context.request.url).searchParams.get("period") === "1month" ? "1month" : "7day";
-  const base = "&user=" + encodeURIComponent(user)
+  const base = "&user=" + encodeURIComponent(lastFmUser)
     + "&api_key=" + encodeURIComponent(key)
     + "&format=json&period=" + period + "&limit=5";
 
