@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: музыкальная статистика за неделю из Last.fm.
+// Cloudflare Pages Function: музыкальная статистика из Last.fm.
 // Использует те же переменные LASTFM_USER и LASTFM_KEY, что уже заданы.
 
 const LFM = "https://ws.audioscrobbler.com/2.0/";
@@ -9,15 +9,18 @@ export async function onRequest(context) {
   const key = env.LASTFM_KEY?.trim();
   if (!user || !key) return json({ error: "not configured" }, 500);
 
+  const period = new URL(context.request.url).searchParams.get("period") === "1month" ? "1month" : "7day";
   const base = "&user=" + encodeURIComponent(user)
     + "&api_key=" + encodeURIComponent(key)
-    + "&format=json&period=7day&limit=5";
+    + "&format=json&period=" + period + "&limit=5";
 
   try {
     const [aRes, tRes] = await Promise.all([
       fetch(LFM + "?method=user.gettopartists" + base).then(r => r.json()),
       fetch(LFM + "?method=user.gettoptracks" + base).then(r => r.json()),
     ]);
+
+    if (aRes.error || tRes.error) return json({ error: "lastfm error" }, 502);
 
     const artists = (aRes?.topartists?.artist || []).map(a => ({
       name: a.name,
@@ -32,7 +35,7 @@ export async function onRequest(context) {
       url: t.url || null,
     }));
 
-    return json({ artists, tracks });
+    return json({ period, artists, tracks });
   } catch (e) {
     return json({ error: "lastfm error" }, 502);
   }
