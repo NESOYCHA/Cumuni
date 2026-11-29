@@ -139,6 +139,8 @@
     <h1 class="fade">Музыка<em>.</em></h1>
     <div class="sub fade">что я слушал за последние семь дней</div>
 
+    <p class="sub" id="recent" hidden></p>
+
     <div class="label fade">Артисты недели</div>
     <div class="artists" id="artists"><div class="state">Загружаю…</div></div>
 
@@ -195,6 +197,24 @@
       document.getElementById('tracks').innerHTML = '';
     }
   }
+  async function showRecent() {
+    const line = document.getElementById('recent');
+    try {
+      const response = await fetch('/api/nowplaying');
+      if (!response.ok) throw new Error();
+      const track = await response.json();
+      line.hidden = !track.title || (!track.playing && !track.playedAt);
+      if (line.hidden) return;
+      const when = track.playing ? 'Сейчас играет' :
+        'Последнее прослушивание · ' + new Date(track.playedAt * 1000)
+          .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+      line.textContent = when + ' · ' + track.artist + ' — ' + track.title;
+    } catch {
+      line.hidden = true;
+    }
+  }
+  showRecent();
+  setInterval(showRecent, 30000);
   load();
 </script>
 

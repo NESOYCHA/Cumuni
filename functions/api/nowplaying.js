@@ -22,6 +22,7 @@ export async function onRequest(context) {
         const artist = track.artist?.["#text"] || track.artist?.name || "";
         return json({
           playing: track["@attr"]?.nowplaying === "true",
+          playedAt: Number(track.date?.uts) || null,
           title: track.name,
           artist,
           url: "https://open.spotify.com/search/" + encodeURIComponent(artist + " " + track.name),
