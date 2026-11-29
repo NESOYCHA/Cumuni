@@ -149,6 +149,13 @@
     .fade { animation: none; opacity: 1; transform: none; }
     .bar i { transition: none; }
   }
+  .wrap { max-width: 960px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 16px; }
+  .charts section { min-width: 0; border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: #151e1a; }
+  .charts .label { font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--text); }
+  .charts .artists { margin-bottom: 0; }
+  #recent:not([hidden]) { border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  #recent img { width: 84px; height: 84px; }
 </style>
 </head>
 <body>
@@ -175,11 +182,11 @@
     <label class="period">Период
       <select id="period"><option value="7day">Неделя</option><option value="1month">Месяц</option></select>
     </label>
-    <div class="label fade">Артисты</div>
+    <div class="charts"><section><h2 class="label">Артисты</h2>
     <div class="artists" id="artists"><div class="state">Загружаю…</div></div>
 
-    <div class="label fade">Треки</div>
-    <div class="artists" id="tracks"><div class="state">Загружаю…</div></div>
+    </section><section><h2 class="label">Треки</h2>
+    <div class="artists" id="tracks"><div class="state">Загружаю…</div></div></section></div>
   </div>
 </main>
 
