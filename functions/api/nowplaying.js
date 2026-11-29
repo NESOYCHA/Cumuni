@@ -27,7 +27,7 @@ export async function onRequest(context) {
           title: track.name,
           artist,
           url: "https://open.spotify.com/search/" + encodeURIComponent(artist + " " + track.name),
-          cover: pickCover(track.image),
+          cover: pickCover(track.image) || await findArtwork(artist, track.name),
         });
       }
     } catch {
@@ -40,9 +40,30 @@ export async function onRequest(context) {
 const PLACEHOLDER = "2a96cbd8b46e442fc41c2b86b821562f";
 function pickCover(images) {
   if (!Array.isArray(images)) return null;
-  const best = images[images.length - 1]?.["#text"] || images[0]?.["#text"];
-  if (!best || best.includes(PLACEHOLDER)) return null;
-  return best;
+  return images.slice().reverse().map(image => image?.["#text"])
+    .find(url => url && !url.includes(PLACEHOLDER)) || null;
+}
+
+function normalize(value) {
+  return (value || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+async function findArtwork(artist, title) {
+  if (!artist) return null;
+  const params = new URLSearchParams({ term: artist + " " + title, entity: "song", country: "ru", limit: "10" });
+  try {
+    const response = await fetch("https://itunes.apple.com/search?" + params, {
+      signal: AbortSignal.timeout(3000),
+      cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400 } },
+    });
+    if (!response.ok) return null;
+    const { results } = await response.json();
+    const match = results.find(song => normalize(song.artistName) === normalize(artist)
+      && normalize(song.trackName) === normalize(title));
+    return match?.artworkUrl100 || null;
+  } catch {
+    return null;
+  }
 }
 
 async function get(url, headers) {
