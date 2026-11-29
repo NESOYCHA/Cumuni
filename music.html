@@ -69,6 +69,19 @@
     overflow-wrap: anywhere;
   }
 
+  #recent:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: linear-gradient(110deg, #1c3028, transparent);
+  }
+  #recent img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; }
+  #recent strong { display: block; font-size: 15px; font-weight: 500; }
+  #recent small { color: var(--muted); }
+  #recent .spotify { display: block; color: var(--accent); }
+  #recent:hover .spotify { text-decoration: underline; }
+
   .label {
     font-size: 10px;
     font-weight: 300;
@@ -147,7 +160,12 @@
     <h1 class="fade">Музыка<em>.</em></h1>
     <div class="sub fade">что я слушал за последние семь дней</div>
 
-    <p class="sub" id="recent" hidden></p>
+    <a class="sub" id="recent" target="_blank" rel="noopener" hidden>
+      <img id="recentCover" alt="" hidden>
+      <span><small id="recentWhen"></small><strong id="recentTrack"></strong>
+        <span class="spotify">Найти в Spotify ↗</span>
+      </span>
+    </a>
 
     <div class="label fade">Артисты недели</div>
     <div class="artists" id="artists"><div class="state">Загружаю…</div></div>
@@ -216,7 +234,19 @@
       const when = track.playing ? 'Сейчас играет' :
         'Последнее прослушивание · ' + new Date(track.playedAt * 1000)
           .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
-      line.textContent = when + ' · ' + track.artist + ' — ' + track.title;
+      document.getElementById('recentWhen').textContent = when;
+      document.getElementById('recentTrack').textContent = track.artist + ' — ' + track.title;
+      line.href = track.url;
+      const cover = document.getElementById('recentCover');
+      if (!track.cover) {
+        cover.hidden = true;
+        cover.removeAttribute('src');
+      } else if (cover.getAttribute('src') !== track.cover) {
+        cover.hidden = true;
+        cover.onload = () => { cover.hidden = false; };
+        cover.onerror = () => { cover.hidden = true; };
+        cover.src = track.cover;
+      }
     } catch {
       line.hidden = true;
     }
