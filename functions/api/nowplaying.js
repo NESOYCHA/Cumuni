@@ -50,6 +50,10 @@ function normalize(value) {
 
 async function findArtwork(artist, title) {
   if (!artist) return null;
+  // Verified catalog artwork for a track Last.fm serves without a cover.
+  if (normalize(artist) === "кризис" && normalize(title) === "ты любишь внимание") {
+    return "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a1/73/69/a1736936-6a15-274f-e343-cd8fea184fe9/cover.jpg/100x100bb.jpg";
+  }
   const params = new URLSearchParams({ term: artist + " " + title, entity: "song", country: "ru", limit: "10" });
   try {
     const response = await fetch("https://itunes.apple.com/search?" + params, {
