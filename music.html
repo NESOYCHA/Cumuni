@@ -168,7 +168,9 @@
   #history strong, #history small { display: block; overflow-wrap: anywhere; }
   #history small { color: var(--muted); }
   #recent[hidden] + #shareActions { display: none; }
-  #shareTrack { padding: 10px 14px; min-height: 44px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer; }
+  #randomSong { margin: 16px 0; }
+  #randomLink { color: var(--accent); overflow-wrap: anywhere; }
+  #shareTrack, #shuffleSong { padding: 10px 14px; min-height: 44px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer; }
   #shareStatus { color: var(--muted); font-size: 12px; }
 </style>
 </head>
@@ -201,6 +203,10 @@
       <h2>Недавно слушал</h2>
       <ol></ol>
     </section>
+    <section id="randomSong" hidden>
+      <button type="button" id="shuffleSong">Что послушать?</button>
+      <p aria-live="polite"><a id="randomLink" target="_blank" rel="noopener"></a></p>
+    </section>
     <a class="recommend" href="/#recommend">Посоветовать трек ↗</a>
     <div class="charts highlights">
       <section><h2 class="label">Мой выбор</h2><p id="pick">Загружаю…</p></section>
@@ -225,9 +231,39 @@
 
   const period = document.getElementById('period');
   period.addEventListener('change', load);
+  let recentSongs = [];
+  let chartSongs = [];
+  const randomSong = document.getElementById('randomSong');
+  const shuffleSong = document.getElementById('shuffleSong');
+  const randomLink = document.getElementById('randomLink');
+  const heard = new Set();
+
+  function updateChooser() {
+    randomSong.hidden = !(recentSongs.length || chartSongs.length);
+  }
+
+  shuffleSong.addEventListener('click', () => {
+    const songs = [...new Set([...recentSongs, ...chartSongs])];
+    let options = songs.filter(song => !heard.has(song));
+    if (!options.length) {
+      heard.clear();
+      options = songs.filter(song => song !== randomLink.dataset.song);
+      if (!options.length) options = songs;
+    }
+    const song = options[Math.floor(Math.random() * options.length)];
+    if (!song) return;
+    heard.add(song);
+    randomLink.dataset.song = song;
+    randomLink.textContent = song + ' · Найти в Spotify ↗';
+    randomLink.href = 'https://open.spotify.com/search/' + encodeURIComponent(song);
+    shuffleSong.textContent = songs.length > 1 ? 'Ещё вариант' : 'Что послушать?';
+  });
+
   let latestRequest = 0;
   async function load() {
     const request = ++latestRequest;
+    chartSongs = [];
+    updateChooser();
     document.getElementById('artists').innerHTML = '<div class="state">Загружаю…</div>';
     document.getElementById('tracks').textContent = '';
     try {
@@ -236,6 +272,8 @@
       const data = await res.json();
       if (request !== latestRequest) return;
 
+      chartSongs = (data.tracks || []).map(t => t.artist + ' — ' + t.name);
+      updateChooser();
       const aBox = document.getElementById('artists');
       if (data.artists?.length) {
         const max = data.artists[0].plays || 1;
@@ -303,6 +341,8 @@
       if (!response.ok) throw new Error();
       const track = await response.json();
       const history = document.getElementById('history');
+      recentSongs = (track.history || []).map(t => t.artist + ' — ' + t.title);
+      updateChooser();
       const rows = (track.history || []).map(item => {
         const row = document.createElement('li');
         const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
