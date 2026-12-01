@@ -25,8 +25,8 @@
   height: auto;
   aspect-ratio: 1;
   max-height: none;
-  border-radius: 4px;
-  object-fit: contain;
+  border-radius: 50%;
+  object-fit: cover;
   animation: none;
 }
 #recent .player-disc { width: clamp(64px, 18vw, 100px); }
