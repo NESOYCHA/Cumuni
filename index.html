@@ -634,7 +634,7 @@
       }).format(new Date()), 10
     );
     const isOpen = mskHour >= 7;
-    const state = !isOpen ? 'closed' : (musicPlaying ? 'music' : 'open');
+    const state = musicPlaying ? 'music' : (isOpen ? 'open' : 'closed');
     if (state === lastState) return;
     lastState = state;
 

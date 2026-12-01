@@ -27,7 +27,18 @@ export async function onRequest(context) {
   if (!tracks.length) {
     try {
       tracks = await profileTracks();
-    } catch { /* Both sources are unavailable. */ }
+    } catch { /* Try the public latest-song feed below. */ }
+  }
+  if (!tracks.length) {
+    try {
+      const response = await fetch("https://lastfm-last-played.biancarosa.com.br/" + lastFmUser + "/latest-song", {
+        signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) {
+        const { track } = await response.json();
+        if (track?.name) tracks = [track];
+      }
+    } catch { /* No live source available. */ }
   }
   if (!tracks.length) {
     const cached = recentBackup.map(t => ({ ...t, playing: false, cached: true,
@@ -43,7 +54,7 @@ export async function onRequest(context) {
 }
 
 async function profileTracks() {
-  const response = await fetch("https://www.last.fm/user/" + lastFmUser, {
+  const response = await fetch("https://www.last.fm/user/" + lastFmUser + "/partial/recenttracks", {
     signal: AbortSignal.timeout(6000),
     cf: { cacheEverything: true, cacheTtl: 20 },
   });
@@ -112,7 +123,7 @@ async function findArtwork(artist, title) {
 }
 
 async function get(url, headers) {
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(4000) });
   if (!res.ok) throw new Error("http " + res.status);
   return res.json();
 }
