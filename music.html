@@ -175,6 +175,7 @@
   #musicUnavailable { margin: 12px 0; color: var(--muted); }
   #musicUnavailable a { color: var(--accent); }
 </style>
+<link rel="stylesheet" href="/player-disc.css">
 </head>
 <body>
 
@@ -192,7 +193,7 @@
 
     <p id="musicUnavailable" hidden>Музыка временно недоступна. <a href="https://www.last.fm/user/kkddoo">Открыть Last.fm ↗</a></p>
     <a class="sub" id="recent" target="_blank" rel="noopener" hidden>
-      <img id="recentCover" alt="" hidden>
+      <div class="player-disc" aria-hidden="true"><img id="recentCover" alt="" hidden></div>
       <span><small id="recentWhen"></small><strong id="recentTrack"></strong>
         <span class="spotify">Найти в Spotify ↗</span>
       </span>
@@ -358,6 +359,7 @@
       });
       history.querySelector('ol').replaceChildren(...rows);
       history.hidden = !rows.length;
+      line.classList.toggle('is-playing', !!track.playing);
       line.hidden = !track.title || (!track.playing && !track.playedAt);
       document.getElementById('musicUnavailable').hidden = !line.hidden;
       if (line.hidden) return;

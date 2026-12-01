@@ -1,0 +1,50 @@
+.player-disc {
+  width: clamp(140px, 22vw, 220px);
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #19231e 0 3px, #34453d 4px, #17211c 5px);
+  border: 1px solid #42584b;
+}
+.player-disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from 20deg, transparent 5%, #b9d6c02b 14%, transparent 23% 60%, #b9d6c021 68%, transparent 79%);
+}
+#nowplaying .player-disc img, #recent .player-disc img {
+  position: relative;
+  display: block;
+  width: 62%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: none;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: none;
+}
+#recent .player-disc { width: clamp(64px, 18vw, 100px); }
+@media (max-width: 600px) {
+  #nowplaying .player-disc { width: min(66%, 200px); align-self: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-disc::before, #nowplaying .player-disc img, #recent .player-disc img {
+    animation: record-turn 9s linear infinite paused;
+  }
+  .player-disc { animation: record-pulse 1.2s ease-out infinite paused; }
+  #nowplaying.on:not(.idle) .player-disc, #recent.is-playing .player-disc,
+  #nowplaying.on:not(.idle) .player-disc::before, #recent.is-playing .player-disc::before,
+  #nowplaying.on:not(.idle) .player-disc img, #recent.is-playing .player-disc img {
+    animation-play-state: running;
+  }
+}
+@keyframes record-turn { to { transform: rotate(1turn); } }
+@keyframes record-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px #91bfaa18; }
+  40% { box-shadow: 0 0 0 5px #91bfaa08; }
+}

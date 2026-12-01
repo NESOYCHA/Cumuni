@@ -487,6 +487,7 @@
   #musicUnavailable { margin: 12px 0; color: var(--muted); }
   #musicUnavailable a { color: var(--accent); }
 </style>
+<link rel="stylesheet" href="/player-disc.css">
 </head>
 <body>
 
@@ -516,7 +517,7 @@
       <div class="side">
       <p id="musicUnavailable" hidden>Музыка временно недоступна. <a href="https://www.last.fm/user/kkddoo">Открыть Last.fm ↗</a></p>
       <a class="nowplaying" id="nowplaying" target="_blank" rel="noopener">
-        <img class="np-cover" id="npCover" alt="">
+        <div class="player-disc" aria-hidden="true"><img class="np-cover" id="npCover" alt=""></div>
         <div class="eq"><i></i><i></i><i></i><i></i></div>
         <div class="np-info">
           <div class="np-label" id="npLabel">Сейчас слушаю</div>
