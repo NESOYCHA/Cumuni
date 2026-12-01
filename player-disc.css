@@ -68,10 +68,11 @@
 }
 .disc-expand { margin: 0 0 16px; }
 #recent[hidden] + .disc-expand, #nowplaying:not(.on) + .disc-expand { display: none; }
-#discView { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
+#discView::backdrop { background: #101715; }
+#discView { position: fixed; inset: 0; box-sizing: border-box; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0;
   border: 0; background: #101715; color: var(--text); padding: 24px; text-align: center; }
 #discView[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vmin; }
-#discView form { position: absolute; top: 16px; right: 16px; }
+#discView form { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
 #discView .player-disc { width: min(72vw,55svh); }
 #discView p { max-width: 90%; overflow-wrap: anywhere; }
 .extra { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; }
