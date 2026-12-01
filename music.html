@@ -172,6 +172,8 @@
   #randomLink { color: var(--accent); overflow-wrap: anywhere; }
   #shareTrack, #shuffleSong { padding: 10px 14px; min-height: 44px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer; }
   #shareStatus { color: var(--muted); font-size: 12px; }
+  #musicUnavailable { margin: 12px 0; color: var(--muted); }
+  #musicUnavailable a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -188,6 +190,7 @@
     <h1 class="fade">Музыка<em>.</em></h1>
     <div class="sub fade">мой топ по числу прослушиваний</div>
 
+    <p id="musicUnavailable" hidden>Музыка временно недоступна. <a href="https://www.last.fm/user/kkddoo">Открыть Last.fm ↗</a></p>
     <a class="sub" id="recent" target="_blank" rel="noopener" hidden>
       <img id="recentCover" alt="" hidden>
       <span><small id="recentWhen"></small><strong id="recentTrack"></strong>
@@ -356,6 +359,7 @@
       history.querySelector('ol').replaceChildren(...rows);
       history.hidden = !rows.length;
       line.hidden = !track.title || (!track.playing && !track.playedAt);
+      document.getElementById('musicUnavailable').hidden = !line.hidden;
       if (line.hidden) return;
       const when = track.playing ? 'Сейчас играет' :
         'Последнее прослушивание · ' + new Date(track.playedAt * 1000)
@@ -375,6 +379,7 @@
       }
     } catch {
       line.hidden = true;
+      document.getElementById('musicUnavailable').hidden = false;
     }
   }
   async function loadHighlights() {

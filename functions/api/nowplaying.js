@@ -12,25 +12,51 @@ export async function onRequest(context) {
   // ── Основной источник: Last.fm ──
   const key = env.LASTFM_KEY?.trim();
 
+  let tracks = [];
   if (key) {
     try {
       const url = LFM + "?method=user.getrecenttracks&user=" + encodeURIComponent(lastFmUser)
         + "&api_key=" + encodeURIComponent(key) + "&format=json&limit=" + (includeHistory ? 6 : 1);
       const data = await get(url, {});
       const t = data?.recenttracks?.track;
-      const tracks = (Array.isArray(t) ? t : [t]).filter(track => track?.name);
-      if (tracks.length) {
-        const entries = includeHistory
-          ? [tracks[0], ...tracks.slice(1).filter(track => Number(track.date?.uts) > 0).slice(0, 5)]
-          : [tracks[0]];
-        const [current, ...history] = await Promise.all(entries.map(formatTrack));
-        return json(includeHistory ? { ...current, history } : current);
-      }
-    } catch {
-      // Источник временно недоступен.
-    }
+      tracks = (Array.isArray(t) ? t : [t]).filter(track => track?.name);
+    } catch { /* Try the public profile below. */ }
   }
-  return json({ playing: false });
+  if (!tracks.length) {
+    try {
+      tracks = await profileTracks();
+    } catch { /* Both sources are unavailable. */ }
+  }
+  if (!tracks.length) return json({ playing: false });
+  const entries = includeHistory
+    ? [tracks[0], ...tracks.slice(1).filter(track => Number(track.date?.uts) > 0).slice(0, 5)]
+    : [tracks[0]];
+  const [current, ...history] = await Promise.all(entries.map(formatTrack));
+  return json(includeHistory ? { ...current, history } : current);
+}
+
+async function profileTracks() {
+  const response = await fetch("https://www.last.fm/user/" + lastFmUser, {
+    signal: AbortSignal.timeout(6000),
+    cf: { cacheEverything: true, cacheTtl: 20 },
+  });
+  if (!response.ok) return [];
+  const selector = "tr[data-scrobble-row]";
+  const tracks = [];
+  let row;
+  const parser = new HTMLRewriter()
+    .on(selector, { element(el) {
+      row = {
+        "@attr": { nowplaying: String(el.getAttribute("class").includes("chartlist-row--now-scrobbling")) },
+        date: { uts: el.getAttribute("data-timestamp") },
+      };
+      tracks.push(row);
+    } })
+    .on(selector + " .chartlist-name a[title]", { element(el) { row.name = el.getAttribute("title"); } })
+    .on(selector + " .chartlist-artist a[title]", { element(el) { row.artist = { name: el.getAttribute("title") }; } })
+    .on(selector + " .chartlist-image img", { element(el) { row.image = [{ "#text": el.getAttribute("src") }]; } });
+  await parser.transform(response).text();
+  return tracks.filter(t => t.name && t.artist);
 }
 
 async function formatTrack(track) {

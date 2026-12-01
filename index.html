@@ -484,6 +484,8 @@
     .nick::after { display: none; }
     .nick.show::after { display: block; margin: 0; }
   }
+  #musicUnavailable { margin: 12px 0; color: var(--muted); }
+  #musicUnavailable a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -512,6 +514,7 @@
     <!-- Главная -->
     <section class="panel active" id="home">
       <div class="side">
+      <p id="musicUnavailable" hidden>Музыка временно недоступна. <a href="https://www.last.fm/user/kkddoo">Открыть Last.fm ↗</a></p>
       <a class="nowplaying" id="nowplaying" target="_blank" rel="noopener">
         <img class="np-cover" id="npCover" alt="">
         <div class="eq"><i></i><i></i><i></i><i></i></div>
@@ -691,6 +694,7 @@
       const data = await res.json();
       if (!data.title) throw new Error();
 
+      document.getElementById('musicUnavailable').hidden = true;
       const box = document.getElementById('nowplaying');
       document.getElementById('npLabel').textContent =
         data.playing ? 'Сейчас слушаю' : 'Недавно играло';
@@ -725,6 +729,7 @@
       lastState = null;   // форсируем пересчёт капсулы
       updateStatus();
     } catch {
+      document.getElementById('musicUnavailable').hidden = false;
       document.getElementById('nowplaying').classList.remove('on');
       document.getElementById('ambient').classList.remove('on');
       document.title = 'Алексей · 共産主義者';
