@@ -350,10 +350,10 @@
         const row = document.createElement('li');
         const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
         row.innerHTML = `<a href="${esc(item.url)}" target="_blank" rel="noopener">
-          ${item.cover ? '<img alt="" src="' + esc(item.cover) + '">' : ''}
+          <img alt="" src="${esc(item.cover || '/track-art.svg')}">
           <span><strong>${esc(item.title)}</strong><small>${esc(item.artist)} · ${esc(time)}</small></span></a>`;
         const image = row.querySelector('img');
-        if (image) image.onerror = () => image.remove();
+        image.onerror = () => { image.onerror = null; image.src = "/track-art.svg"; };
         return row;
       });
       history.querySelector('ol').replaceChildren(...rows);
@@ -368,15 +368,10 @@
       document.getElementById('recentTrack').textContent = track.artist + ' — ' + track.title;
       line.href = track.url;
       const cover = document.getElementById('recentCover');
-      if (!track.cover) {
-        cover.hidden = true;
-        cover.removeAttribute('src');
-      } else if (cover.getAttribute('src') !== track.cover) {
-        cover.hidden = true;
-        cover.onload = () => { cover.hidden = false; };
-        cover.onerror = () => { cover.hidden = true; };
-        cover.src = track.cover;
-      }
+      cover.hidden = false;
+      cover.onerror = () => { cover.onerror = null; cover.src = '/track-art.svg'; };
+      const source = track.cover || '/track-art.svg';
+      if (cover.getAttribute('src') !== source) cover.src = source;
     } catch {
       line.hidden = true;
       document.getElementById('musicUnavailable').hidden = false;

@@ -709,19 +709,15 @@
 
       const cover = document.getElementById('npCover');
       const ambient = document.getElementById('ambient');
-      if (data.cover) {
-        cover.onerror = () => {
-          cover.classList.remove('on');
-          ambient.classList.remove('on');
-        };
-        cover.src = data.cover;
-        cover.classList.add('on');
-        ambient.style.backgroundImage = `url("${data.cover}")`;
-        ambient.classList.add('on');
-      } else {
-        cover.classList.remove('on');
+      cover.onerror = () => {
+        cover.onerror = null;
+        cover.src = '/track-art.svg';
         ambient.classList.remove('on');
-      }
+      };
+      cover.src = data.cover || '/track-art.svg';
+      cover.classList.add('on');
+      ambient.classList.toggle('on', !!data.cover);
+      if (data.cover) ambient.style.backgroundImage = `url("${data.cover}")`;
       box.classList.add('on');
       box.classList.toggle('idle', !data.playing);
 

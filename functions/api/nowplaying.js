@@ -85,7 +85,7 @@ async function formatTrack(track) {
     title: track.name,
     artist,
     url: "https://open.spotify.com/search/" + encodeURIComponent(artist + " " + track.name),
-    cover: pickCover(track.image) || await findArtwork(artist, track.name),
+    cover: pickCover(track.image) || await findArtwork(artist, track.name) || await trackPageImage(artist, track.name),
   };
 }
 
@@ -117,6 +117,26 @@ async function findArtwork(artist, title) {
     const match = results.find(song => normalize(song.artistName) === normalize(artist)
       && normalize(song.trackName) === normalize(title));
     return match?.artworkUrl100 || null;
+  } catch {
+    return null;
+  }
+}
+
+async function trackPageImage(artist, title) {
+  if (!artist || !title) return null;
+  const segment = value => encodeURIComponent(value).replace(/%20/g, "+");
+  try {
+    const response = await fetch("https://www.last.fm/music/" + segment(artist) + "/_/" + segment(title), {
+      signal: AbortSignal.timeout(3000), cf: { cacheEverything: true, cacheTtl: 3600 },
+    });
+    if (!response.ok) return null;
+    let image = null;
+    const parser = new HTMLRewriter().on('meta[property="og:image"]', { element(el) {
+      const url = el.getAttribute("content") || "";
+      if (url.startsWith("https://lastfm-img.freetls.fastly.net/") && !url.includes(PLACEHOLDER)) image = url;
+    } });
+    await parser.transform(response).text();
+    return image;
   } catch {
     return null;
   }
