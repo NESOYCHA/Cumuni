@@ -1,0 +1,23 @@
+const dialog = document.querySelector('#discView');
+const card = document.querySelector('#nowplaying, #recent');
+const discImage = card.querySelector('.player-disc img');
+const title = card.querySelector('#npTrack, #recentTrack');
+
+function syncDisc() {
+  const image = dialog.querySelector('img');
+  if (image.src !== discImage.src) image.src = discImage.src;
+  dialog.querySelector('p').textContent = title.textContent;
+  dialog.classList.toggle('is-playing', card.matches('#recent.is-playing:not([hidden]), #nowplaying.on:not(.idle)'));
+}
+const observer = new MutationObserver(syncDisc);
+function openDisc() {
+  syncDisc();
+  dialog.showModal();
+  observer.observe(card, { subtree: true, attributes: true, childList: true, characterData: true });
+}
+dialog.addEventListener('close', () => observer.disconnect());
+document.querySelector('.disc-expand').addEventListener('click', openDisc);
+card.querySelector('.player-disc').addEventListener('click', event => {
+  event.preventDefault();
+  openDisc();
+});

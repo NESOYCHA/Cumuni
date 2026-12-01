@@ -176,6 +176,7 @@
   #musicUnavailable a { color: var(--accent); }
 </style>
 <link rel="stylesheet" href="/player-disc.css">
+<script defer src="/disc-view.js"></script>
 </head>
 <body>
 
@@ -198,6 +199,7 @@
         <span class="spotify">Найти в Spotify ↗</span>
       </span>
     </a>
+      <button class="disc-expand" type="button">Развернуть пластинку ↗</button>
 
     <div id="shareActions">
       <button type="button" id="shareTrack">Поделиться треком</button>
@@ -216,6 +218,12 @@
       <section><h2 class="label">Мой выбор</h2><p id="pick">Загружаю…</p></section>
       <section><h2 class="label">Недельный итог</h2><p id="week">Загружаю…</p></section>
     </div>
+    <section id="albumWeek" class="extra"><h2>Обложки недели</h2>
+      <div id="albumGrid"></div><p id="albumInfo" aria-live="polite">Загружаю…</p>
+      <button id="saveGrid" type="button" hidden>Сохранить PNG</button>
+    </section>
+    <section class="extra"><h2>В этот день год назад</h2><p id="memory">Загружаю…</p></section>
+    <script defer src="/collection.js"></script>
     <label class="period">Период
       <select id="period"><option value="7day">Неделя</option><option value="1month">Месяц</option></select>
     </label>
@@ -412,5 +420,10 @@
   load();
 </script>
 
+<dialog id="discView" aria-label="Полноэкранная пластинка">
+  <form method="dialog"><button autofocus>Закрыть ×</button></form>
+  <div class="player-disc"><img alt=""></div>
+  <p></p>
+</dialog>
 </body>
 </html>

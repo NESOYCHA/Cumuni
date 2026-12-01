@@ -17,7 +17,7 @@
   background: conic-gradient(from 20deg, transparent 5%, #b9d6c02b 14%, transparent 23% 60%, #b9d6c021 68%, transparent 79%),
     repeating-radial-gradient(circle, #19231e 0 3px, #34453d 4px, #17211c 5px);
 }
-#nowplaying .player-disc img, #recent .player-disc img {
+#nowplaying .player-disc img, #recent .player-disc img, #discView .player-disc img {
   position: relative;
   display: block;
   width: 68%;
@@ -34,10 +34,10 @@
   #nowplaying .player-disc { width: min(66%, 200px); align-self: center; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(#nowplaying.on:not(.idle), #recent.is-playing) .player-disc::before {
+  :is(#nowplaying.on:not(.idle), #recent.is-playing, #discView.is-playing) .player-disc::before {
     animation: record-turn 9s linear infinite, record-kick 1.12s ease-out infinite;
   }
-  :is(#nowplaying.on:not(.idle), #recent.is-playing) .player-disc::after {
+  :is(#nowplaying.on:not(.idle), #recent.is-playing, #discView.is-playing) .player-disc::after {
     content: "";
     position: absolute;
     inset: 1%;
@@ -61,3 +61,22 @@
   52% { opacity: .52; }
   95%, 100% { transform: scale(1.30); opacity: 0; }
 }
+
+.disc-expand, #discView button, .extra button {
+  font: inherit; color: var(--accent); background: #17251e; border: 1px solid var(--line);
+  padding: 10px 14px; border-radius: 12px; cursor: pointer;
+}
+.disc-expand { margin: 0 0 16px; }
+#recent[hidden] + .disc-expand, #nowplaying:not(.on) + .disc-expand { display: none; }
+#discView { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0;
+  border: 0; background: #101715; color: var(--text); padding: 24px; text-align: center; }
+#discView[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vmin; }
+#discView form { position: absolute; top: 16px; right: 16px; }
+#discView .player-disc { width: min(72vw,55svh); }
+#discView p { max-width: 90%; overflow-wrap: anywhere; }
+.extra { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; }
+.extra h2 { font-size: 18px; }
+.extra p { margin: 10px 0; overflow-wrap: anywhere; }
+#albumGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-top: 12px; }
+#albumGrid button { padding: 0; overflow: hidden; }
+#albumGrid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
