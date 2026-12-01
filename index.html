@@ -697,7 +697,7 @@
       document.getElementById('musicUnavailable').hidden = true;
       const box = document.getElementById('nowplaying');
       document.getElementById('npLabel').textContent =
-        data.playing ? 'Сейчас слушаю' : 'Недавно играло';
+        data.cached ? 'Из сохранённой истории' : data.playing ? 'Сейчас слушаю' : 'Недавно играло';
       document.getElementById('npTrack').innerHTML =
         `${escapeHtml(data.title)} <span class="artist">— ${escapeHtml(data.artist)}</span>`;
       if (data.url) box.setAttribute('href', data.url);

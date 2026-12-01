@@ -362,7 +362,7 @@
       document.getElementById('musicUnavailable').hidden = !line.hidden;
       if (line.hidden) return;
       const when = track.playing ? 'Сейчас играет' :
-        'Последнее прослушивание · ' + new Date(track.playedAt * 1000)
+        (track.cached ? 'Сохранено в истории · ' : 'Последнее прослушивание · ') + new Date(track.playedAt * 1000)
           .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
       document.getElementById('recentWhen').textContent = when;
       document.getElementById('recentTrack').textContent = track.artist + ' — ' + track.title;

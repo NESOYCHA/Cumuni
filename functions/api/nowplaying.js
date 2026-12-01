@@ -3,6 +3,8 @@ import { lastFmUser } from "../../lib/music-profile.js";
 // Cloudflare Pages Function: что сейчас играет.
 // Секреты задаются в панели Cloudflare (Settings → Variables and secrets).
 
+import { recentBackup } from "../../lib/recent-backup.js";
+
 const LFM = "https://ws.audioscrobbler.com/2.0/";
 
 export async function onRequest(context) {
@@ -27,7 +29,12 @@ export async function onRequest(context) {
       tracks = await profileTracks();
     } catch { /* Both sources are unavailable. */ }
   }
-  if (!tracks.length) return json({ playing: false });
+  if (!tracks.length) {
+    const cached = recentBackup.map(t => ({ ...t, playing: false, cached: true,
+      url: "https://open.spotify.com/search/" + encodeURIComponent(t.artist + " " + t.title),
+    }));
+    return json(includeHistory ? { ...cached[0], history: cached.slice(1) } : cached[0]);
+  }
   const entries = includeHistory
     ? [tracks[0], ...tracks.slice(1).filter(track => Number(track.date?.uts) > 0).slice(0, 5)]
     : [tracks[0]];
