@@ -44,8 +44,8 @@
     position: absolute;
     inset: 1%;
     border-radius: inherit;
-    border: 2px solid #9ddbc0;
-    box-shadow: 0 0 8px #81bf9d66, inset 0 0 5px #81bf9d44;
+    border: 3px double #afe5c9;
+    box-shadow: 0 0 0 3px #76a78e66, 0 0 12px #81bf9d55;
     pointer-events: none;
     animation: bass-wave 1.12s ease-out infinite;
   }
@@ -57,11 +57,12 @@
 @keyframes record-turn { to { transform: rotate(1turn); } }
 @keyframes record-kick {
   0%, 27%, 50%, 78%, 100% { transform: scale(1); }
-  5% { transform: scale(1.075); }
-  55% { transform: scale(1.045); }
+  6% { transform: scale(1.14); }
+  56% { transform: scale(1.09); }
 }
 @keyframes bass-wave {
   0% { transform: scale(.97); opacity: 0; }
-  10% { opacity: .62; }
-  78%, 100% { transform: scale(1.16); opacity: 0; }
+  12% { opacity: .88; }
+  52% { opacity: .52; }
+  95%, 100% { transform: scale(1.30); opacity: 0; }
 }
