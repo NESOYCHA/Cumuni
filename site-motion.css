@@ -1,0 +1,36 @@
+/* Motion remains optional for visitors who reduce animation. */
+@media (prefers-reduced-motion: no-preference) {
+  header .wrap { animation: motion-header .7s cubic-bezier(.2,.75,.2,1) both; }
+  footer { animation: motion-fade .9s .2s both; }
+  .status.open .dot { animation: motion-status 2.8s ease-in-out infinite; }
+  .tab, .contacts a, .gb-form input, .gb-form textarea, .gb-form button,
+  .disc-expand, #shareTrack, #shuffleSong, .period select, .back, .home {
+    transition: transform .22s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease;
+  }
+  .tab:active, .contacts a:active, .gb-form button:active, .disc-expand:active,
+  #shareTrack:active, #shuffleSong:active, .back:active, .home:active { transform: scale(.96); }
+  .gb-form input:focus, .gb-form textarea:focus {
+    box-shadow: 0 0 0 3px #9ddbc026, 0 5px 24px #0a171080;
+    transform: translateY(-2px);
+  }
+  .gb-note:not(:empty) { animation: motion-item .35s ease both; }
+  #about.active .facts > div, #guest.active .gb-form > :not(.gb-hp) { animation: motion-item .55s cubic-bezier(.2,.75,.2,1) both; }
+  #about.active .facts > div:nth-child(2), #guest.active .gb-form > :nth-child(3) { animation-delay: .08s; }
+  #about.active .facts > div:nth-child(3), #guest.active .gb-form > :nth-child(4) { animation-delay: .16s; }
+  .nowplaying.on, #recent:not([hidden]) { animation: motion-card .7s cubic-bezier(.2,.75,.2,1) both; }
+  .contacts a .arr, .np-arr, .back { transition: transform .25s ease, color .25s ease; }
+  .contacts a:active .arr, .nowplaying:active .np-arr { transform: translateX(6px); }
+  #history li, .charts .row { animation: motion-item .5s ease both; }
+  #history li:nth-child(2), .charts .row:nth-child(2) { animation-delay: .07s; }
+  #history li:nth-child(3), .charts .row:nth-child(3) { animation-delay: .14s; }
+  #history li:nth-child(4), .charts .row:nth-child(4) { animation-delay: .21s; }
+  #history li:nth-child(5), .charts .row:nth-child(5) { animation-delay: .28s; }
+  #randomLink:not(:empty), #albumInfo:not(:empty), #shareStatus:not(:empty) { animation: motion-item .35s ease both; }
+  .code em { animation: motion-status 3s ease-in-out infinite; }
+  .fine { animation: motion-fade 1s .3s both; }
+  @keyframes motion-header { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+  @keyframes motion-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes motion-status { 0%,100% { opacity: .65; } 50% { opacity: 1; box-shadow: 0 0 14px currentColor; } }
+  @keyframes motion-item { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes motion-card { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+}
