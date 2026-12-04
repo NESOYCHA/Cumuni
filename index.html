@@ -488,7 +488,7 @@
   #musicUnavailable a { color: var(--accent); }
 </style>
 <link rel="stylesheet" href="/player-disc.css?v=2a00dc7f40">
-<script defer src="/disc-view.js?v=4b54f9a7ae"></script>
+<script defer src="/disc-view.js?v=935b4eefcf"></script>
 <link rel="stylesheet" href="/site-motion.css?v=48ff53af51">
 <link rel="stylesheet" href="/site-nav.css">
 </head>
@@ -598,6 +598,13 @@
 
 <script>
   // ── Вкладки ──
+  let homeTitle = document.title;
+  function updatePageTitle() {
+    const current = document.querySelector('.site-links [aria-current]');
+    document.title = current && current.dataset.section !== 'home'
+      ? current.textContent + ' · Алексей' : homeTitle;
+  }
+
   function showSection() {
     const fragment = location.hash.slice(1);
     const section = fragment === 'recommend' ? 'guest' :
@@ -607,6 +614,7 @@
       if (link.dataset.section === section) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    updatePageTitle();
     if (fragment === 'recommend') {
       const message = document.querySelector('#gbForm textarea');
       if (!message.value) message.value = 'Советую послушать: ';
@@ -614,6 +622,29 @@
       message.setSelectionRange(message.value.length, message.value.length);
     }
   }
+  const main = document.querySelector('main');
+  let swipeStart;
+  main.addEventListener('touchstart', event => {
+    swipeStart = null;
+    if (event.touches.length !== 1 || event.target.closest('a, button, form, input, textarea, select')) return;
+    const touch = event.touches[0];
+    if (touch.clientX < 30 || touch.clientX > innerWidth - 30) return;
+    swipeStart = touch;
+  }, { passive: true });
+  main.addEventListener('touchcancel', () => { swipeStart = null; });
+  main.addEventListener('touchend', event => {
+    const start = swipeStart;
+    swipeStart = null;
+    const end = event.changedTouches[0];
+    if (!start || start.identifier !== end.identifier || window.getSelection()?.toString()) return;
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    const panels = [...main.querySelectorAll('.panel')];
+    const index = panels.findIndex(panel => panel.classList.contains('active'));
+    const next = panels[index + (dx < 0 ? 1 : -1)];
+    if (next) location.hash = next.id;
+  }, { passive: true });
   window.addEventListener('hashchange', showSection);
   showSection();
 
@@ -705,9 +736,10 @@
       if (data.url) box.setAttribute('href', data.url);
       else box.removeAttribute('href');
 
-      document.title = data.playing
+      homeTitle = data.playing
         ? '♪ ' + data.title + ' — ' + data.artist
         : 'Алексей · 共産主義者';
+      updatePageTitle();
 
       const cover = document.getElementById('npCover');
       const ambient = document.getElementById('ambient');
@@ -730,12 +762,15 @@
       document.getElementById('musicUnavailable').hidden = false;
       document.getElementById('nowplaying').classList.remove('on');
       document.getElementById('ambient').classList.remove('on');
-      document.title = 'Алексей · 共産主義者';
+      homeTitle = 'Алексей · 共産主義者';
+      updatePageTitle();
       musicPlaying = false;
       lastState = null;
       updateStatus();
     }
   }
+  updateNowPlaying();
+  setInterval(updateNowPlaying, 30000);
 </script>
 
 <dialog id="discView" aria-label="Полноэкранная пластинка">

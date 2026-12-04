@@ -176,7 +176,7 @@
   #musicUnavailable a { color: var(--accent); }
 </style>
 <link rel="stylesheet" href="/player-disc.css?v=2a00dc7f40">
-<script defer src="/disc-view.js?v=4b54f9a7ae"></script>
+<script defer src="/disc-view.js?v=935b4eefcf"></script>
 <link rel="stylesheet" href="/site-motion.css?v=48ff53af51">
 <link rel="stylesheet" href="/site-nav.css">
 </head>
@@ -353,7 +353,6 @@
     }
   });
 
-  let previousHistory;
   async function showRecent() {
     const line = document.getElementById('recent');
     try {
@@ -361,25 +360,20 @@
       if (!response.ok) throw new Error();
       const track = await response.json();
       const history = document.getElementById('history');
-      const entries = track.history || [];
-      const signature = JSON.stringify(entries);
-      if (signature !== previousHistory) {
-        recentSongs = entries.map(t => t.artist + ' — ' + t.title);
-        updateChooser();
-        const rows = entries.map(item => {
-          const row = document.createElement('li');
-          const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
-          row.innerHTML = `<a href="${esc(item.url)}" target="_blank" rel="noopener">
-            <img alt="" src="${esc(item.cover || '/track-art.svg')}">
-            <span><strong>${esc(item.title)}</strong><small>${esc(item.artist)} · ${esc(time)}</small></span></a>`;
-          const image = row.querySelector('img');
-          image.onerror = () => { image.onerror = null; image.src = "/track-art.svg"; };
-          return row;
-        });
-        history.querySelector('ol').replaceChildren(...rows);
-        history.hidden = !rows.length;
-        previousHistory = signature;
-      }
+      recentSongs = (track.history || []).map(t => t.artist + ' — ' + t.title);
+      updateChooser();
+      const rows = (track.history || []).map(item => {
+        const row = document.createElement('li');
+        const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+        row.innerHTML = `<a href="${esc(item.url)}" target="_blank" rel="noopener">
+          <img alt="" src="${esc(item.cover || '/track-art.svg')}">
+          <span><strong>${esc(item.title)}</strong><small>${esc(item.artist)} · ${esc(time)}</small></span></a>`;
+        const image = row.querySelector('img');
+        image.onerror = () => { image.onerror = null; image.src = "/track-art.svg"; };
+        return row;
+      });
+      history.querySelector('ol').replaceChildren(...rows);
+      history.hidden = !rows.length;
       line.classList.toggle('is-playing', !!track.playing);
       line.hidden = !track.title || (!track.playing && !track.playedAt);
       document.getElementById('musicUnavailable').hidden = !line.hidden;
@@ -428,6 +422,8 @@
     }
   }
   loadHighlights();
+  showRecent();
+  setInterval(showRecent, 30000);
   load();
 </script>
 
