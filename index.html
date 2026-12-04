@@ -487,8 +487,8 @@
   #musicUnavailable { margin: 12px 0; color: var(--muted); }
   #musicUnavailable a { color: var(--accent); }
 </style>
-<link rel="stylesheet" href="/player-disc.css?v=6fc35bf8b3">
-<script defer src="/disc-view.js"></script>
+<link rel="stylesheet" href="/player-disc.css?v=9d2bc20923">
+<script defer src="/disc-view.js?v=935b4eefcf"></script>
 </head>
 <body>
 
@@ -745,6 +745,13 @@
   <form method="dialog"><button autofocus>Закрыть ×</button></form>
   <div class="deck"><div class="player-disc"><i class="tonearm" aria-hidden="true"></i><img alt=""></div></div>
   <p></p>
+  <label class="pulse-control">Пульсация
+    <select id="pulseLevel">
+      <option value="soft">Мягкая</option>
+      <option value="normal" selected>Обычная</option>
+      <option value="strong">Сильная</option>
+    </select>
+  </label>
 </dialog>
 </body>
 </html>

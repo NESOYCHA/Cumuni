@@ -52,14 +52,14 @@
 @keyframes record-turn { to { rotate: 1turn; } }
 @keyframes record-kick {
   0%, 27%, 50%, 78%, 100% { scale: 1; }
-  6% { scale: 1.14; }
-  56% { scale: 1.09; }
+  6% { scale: var(--kick,1.14); }
+  56% { scale: var(--echo,1.09); }
 }
 @keyframes bass-wave {
   0% { transform: scale(.97); opacity: 0; }
   12% { opacity: .88; }
   52% { opacity: .52; }
-  95%, 100% { transform: scale(1.30); opacity: 0; }
+  95%, 100% { transform: scale(var(--wave,1.30)); opacity: 0; }
 }
 
 .disc-expand, #discView button, .extra button {
@@ -111,3 +111,8 @@
   box-shadow: inset 0 1px #99c3a920, 0 12px 28px #070e0b66;
 }
 #discView p { font-size: clamp(16px, 3vw, 27px); line-height: 1.4; }
+
+:root[data-pulse="soft"] { --kick: 1.04; --echo: 1.02; --wave: 1.12; }
+:root[data-pulse="strong"] { --kick: 1.20; --echo: 1.13; --wave: 1.42; }
+.pulse-control { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.pulse-control select { min-height: 44px; padding: 0 10px; font: inherit; color: var(--accent); background: #17251e; border: 1px solid var(--line); border-radius: 10px; }

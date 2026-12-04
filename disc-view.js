@@ -21,3 +21,14 @@ card.querySelector('.player-disc').addEventListener('click', event => {
   event.preventDefault();
   openDisc();
 });
+
+const pulseLevel = dialog.querySelector('#pulseLevel');
+try {
+  const saved = localStorage.getItem('disc-pulse');
+  if (['soft', 'normal', 'strong'].includes(saved)) pulseLevel.value = saved;
+} catch { /* Storage may be disabled. */ }
+document.documentElement.dataset.pulse = pulseLevel.value;
+pulseLevel.addEventListener('change', () => {
+  document.documentElement.dataset.pulse = pulseLevel.value;
+  try { localStorage.setItem('disc-pulse', pulseLevel.value); } catch { /* Session only. */ }
+});
