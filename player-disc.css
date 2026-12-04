@@ -116,3 +116,14 @@
 :root[data-pulse="strong"] { --kick: 1.20; --echo: 1.13; --wave: 1.42; }
 .pulse-control { display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .pulse-control select { min-height: 44px; padding: 0 10px; font: inherit; color: var(--accent); background: #17251e; border: 1px solid var(--line); border-radius: 10px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #discView[open] .deck { animation: deck-arrive .55s cubic-bezier(.2,.8,.2,1) both; }
+  #discView[open] > p, #discView[open] .pulse-control { animation: player-arrive .6s .12s ease both; }
+  .contacts a, .charts section, .extra { transition: border-color .25s ease, background-color .25s ease, transform .25s ease; }
+  .contacts a:hover, .charts section:hover, .extra:hover { border-color: #719a83; transform: translateY(-3px); }
+  #albumGrid button { transition: transform .2s ease, filter .2s ease; }
+  #albumGrid button:hover { transform: scale(.97); filter: brightness(1.15); }
+  @keyframes deck-arrive { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes player-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+}

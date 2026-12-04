@@ -16,8 +16,8 @@ export async function onRequest(context) {
 
   try {
     const [aRes, tRes] = await Promise.all([
-      fetch(LFM + "?method=user.gettopartists" + base).then(r => r.json()),
-      fetch(LFM + "?method=user.gettoptracks" + base).then(r => r.json()),
+      fetch(LFM + "?method=user.gettopartists" + base, { signal: AbortSignal.timeout(6000) }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+      fetch(LFM + "?method=user.gettoptracks" + base, { signal: AbortSignal.timeout(6000) }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
     ]);
 
     if (aRes.error || tRes.error) return json({ error: "lastfm error" }, 502);
@@ -47,7 +47,7 @@ function json(body, status = 200) {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       // статистика меняется медленно — кэшируем на 10 минут
-      "Cache-Control": "public, max-age=600",
+      "Cache-Control": status === 200 ? "public, max-age=600" : "no-store",
     },
   });
 }

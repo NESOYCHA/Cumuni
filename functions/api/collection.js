@@ -20,7 +20,8 @@ export async function onRequestGet({ request, env }) {
       const response = await fetch("https://ws.audioscrobbler.com/2.0/?" + params, { signal: AbortSignal.timeout(6000) });
       if (!response.ok) throw new Error();
       const { recenttracks } = await response.json();
-      const tracks = recenttracks.track.filter(t => t.date && +t.date.uts >= from && +t.date.uts <= to);
+      const list = recenttracks?.track;
+      const tracks = (Array.isArray(list) ? list : list ? [list] : []).filter(t => t.date && +t.date.uts >= from && +t.date.uts <= to);
       if (memory) return reply({ track: tracks[0] ? { title: tracks[0].name, artist: tracks[0].artist["#text"] } : null, from });
       for (const t of tracks) {
         const name = t.album?.["#text"], artist = t.artist?.["#text"];
@@ -32,7 +33,7 @@ export async function onRequestGet({ request, env }) {
         album.cover ||= t.image?.slice().reverse().map(i => i["#text"]).find(url => url?.startsWith("https://") && !url.includes("2a96cbd8"));
         albums.set(key, album);
       }
-      pages = Number(recenttracks["@attr"].totalPages);
+      pages = Number(recenttracks?.["@attr"]?.totalPages) || 0;
       if (pages > 45) throw new Error();
     } while (++page <= pages);
     return reply({ albums: [...albums.values()].sort((a,b) => b.count - a.count).slice(0,9)
