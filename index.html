@@ -539,7 +539,7 @@
           </span>
           <span class="arr">→</span>
         </a>
-        <a href="music.html" target="_blank" rel="noopener">
+        <a href="/music">
           <svg class="c-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M11 18V5l10-2v13"/></svg>
           <span class="c-txt">
             <span class="c-label">Что я слушаю</span>
@@ -726,6 +726,9 @@
       if (!res.ok) throw new Error();
       const data = await res.json();
       if (!data.title) throw new Error();
+      try {
+        sessionStorage.setItem('recent-listen', JSON.stringify({ at: Date.now(), track: data }));
+      } catch { /* Storage is optional. */ }
 
       document.getElementById('musicUnavailable').hidden = true;
       const box = document.getElementById('nowplaying');

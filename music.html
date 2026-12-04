@@ -8,9 +8,10 @@
 <meta property="og:title" content="Музыка · 共産主義者 (:">
 <meta property="og:description" content="Любимые артисты и треки за неделю или месяц">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101715'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%239ddbc0'/%3E%3C/svg%3E">
+<link rel="preload" as="fetch" href="/api/nowplaying?history=1" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;500&family=Noto+Sans+JP:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root {
     --bg: #101715;
@@ -230,7 +231,7 @@
       <button id="saveGrid" type="button" hidden>Сохранить PNG</button>
     </section>
     <section class="extra"><h2>В этот день год назад</h2><p id="memory">Загружаю…</p></section>
-    <script defer src="/collection.js"></script>
+
     <label class="period">Период
       <select id="period"><option value="7day">Неделя</option><option value="1month">Месяц</option></select>
     </label>
@@ -353,6 +354,32 @@
     }
   });
 
+  function renderListen(track) {
+    const line = document.getElementById('recent');
+    line.classList.toggle('is-playing', !!track.playing);
+    line.hidden = !track.title || (!track.playing && !track.playedAt);
+    document.getElementById('musicUnavailable').hidden = !line.hidden;
+    if (line.hidden) return;
+    const when = track.playing ? 'Сейчас играет' :
+      (track.cached ? 'Сохранено в истории · ' : 'Последнее прослушивание · ') + new Date(track.playedAt * 1000)
+        .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+    document.getElementById('recentWhen').textContent = when;
+    document.getElementById('recentTrack').textContent = track.artist + ' — ' + track.title;
+    line.href = track.url;
+    const cover = document.getElementById('recentCover');
+    cover.hidden = false;
+    cover.onerror = () => { cover.onerror = null; cover.src = '/track-art.svg'; };
+    const source = track.cover || '/track-art.svg';
+    if (cover.getAttribute('src') !== source) cover.src = source;
+  }
+
+  function restoreListen() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('recent-listen'));
+      if (saved?.track?.title && Date.now() - saved.at < 20000) renderListen(saved.track);
+    } catch { /* Fetch normally on a first visit. */ }
+  }
+
   async function showRecent() {
     const line = document.getElementById('recent');
     try {
@@ -374,21 +401,13 @@
       });
       history.querySelector('ol').replaceChildren(...rows);
       history.hidden = !rows.length;
-      line.classList.toggle('is-playing', !!track.playing);
-      line.hidden = !track.title || (!track.playing && !track.playedAt);
-      document.getElementById('musicUnavailable').hidden = !line.hidden;
-      if (line.hidden) return;
-      const when = track.playing ? 'Сейчас играет' :
-        (track.cached ? 'Сохранено в истории · ' : 'Последнее прослушивание · ') + new Date(track.playedAt * 1000)
-          .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
-      document.getElementById('recentWhen').textContent = when;
-      document.getElementById('recentTrack').textContent = track.artist + ' — ' + track.title;
-      line.href = track.url;
-      const cover = document.getElementById('recentCover');
-      cover.hidden = false;
-      cover.onerror = () => { cover.onerror = null; cover.src = '/track-art.svg'; };
-      const source = track.cover || '/track-art.svg';
-      if (cover.getAttribute('src') !== source) cover.src = source;
+      renderListen(track);
+      if (track.title) {
+        try {
+          const { history: previous, ...current } = track;
+          sessionStorage.setItem('recent-listen', JSON.stringify({ at: Date.now(), track: current }));
+        } catch { /* Storage is optional. */ }
+      }
     } catch {
       line.hidden = true;
       document.getElementById('musicUnavailable').hidden = false;
@@ -421,8 +440,27 @@
       pick.textContent = week.textContent = 'Временно недоступно.';
     }
   }
-  loadHighlights();
+  function whenNear(selector, start) {
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      start();
+    }, { rootMargin: '250px' });
+    observer.observe(document.querySelector(selector));
+  }
+
+  restoreListen();
   showRecent();
+  whenNear('.highlights', loadHighlights);
+  whenNear('#albumWeek', () => {
+    const script = document.createElement('script');
+    script.src = '/collection.js';
+    script.onerror = () => {
+      document.getElementById('albumInfo').textContent = document.getElementById('memory').textContent = 'Архив временно недоступен.';
+    };
+    document.head.append(script);
+  });
   setInterval(showRecent, 30000);
   load();
 </script>
