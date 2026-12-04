@@ -490,6 +490,8 @@
 <link rel="stylesheet" href="/player-disc.css?v=2a00dc7f40">
 <script defer src="/disc-view.js?v=935b4eefcf"></script>
 <link rel="stylesheet" href="/site-motion.css?v=48ff53af51">
+<link rel="stylesheet" href="/site-nav.css">
+<script src="/site-settings.js" defer></script>
 </head>
 <body>
 
@@ -502,10 +504,11 @@
         <div class="nick">共産主義者 (:</div>
       </div>
     <span class="status" id="status"><span class="dot"></span><span class="txt" id="statusTxt">…</span></span>
-    <nav>
-      <button class="tab active" data-panel="home">главная</button>
-      <button class="tab" data-panel="about">о себе</button>
-      <button class="tab" data-panel="guest">гостевая</button>
+    <nav class="site-links" aria-label="Разделы сайта">
+      <a href="/" data-section="home" aria-current="page">Главная</a>
+      <a href="/#about" data-section="about">О себе</a>
+      <a href="/#guest" data-section="guest">Гостевая</a>
+      <a href="/music" data-section="music">Музыка</a>
     </nav>
     <span class="small">Оренбург · <span id="clock">--:--</span></span>
   </div>
@@ -590,34 +593,30 @@
 
 <footer>
   <div class="wrap">
-    <span class="small">© 2026</span>
+    <span class="small">© 2026</span><label class="motion-setting"><input type="checkbox" id="quietMotion"> Уменьшить движение</label>
   </div>
 </footer>
 
 <script>
   // ── Вкладки ──
-  const tabs = document.querySelectorAll('.tab');
-  const panels = document.querySelectorAll('.panel');
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      panels.forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      const panel = document.getElementById(tab.dataset.panel);
-      // перезапуск анимации появления
-      void panel.offsetWidth;
-      panel.classList.add('active');
+  function showSection() {
+    const fragment = location.hash.slice(1);
+    const section = fragment === 'recommend' ? 'guest' :
+      (['about', 'guest'].includes(fragment) ? fragment : 'home');
+    document.querySelectorAll('.panel').forEach(panel => panel.classList.toggle('active', panel.id === section));
+    document.querySelectorAll('[data-section]').forEach(link => {
+      if (link.dataset.section === section) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
-  });
-
-  function recommendTrack() {
-    document.querySelector('[data-panel="guest"]').click();
-    const message = document.querySelector('#gbForm textarea');
-    if (!message.value) message.value = 'Советую послушать: ';
-    message.focus();
-    message.setSelectionRange(message.value.length, message.value.length);
+    if (fragment === 'recommend') {
+      const message = document.querySelector('#gbForm textarea');
+      if (!message.value) message.value = 'Советую послушать: ';
+      message.focus();
+      message.setSelectionRange(message.value.length, message.value.length);
+    }
   }
-  if (location.hash === '#recommend') recommendTrack();
+  window.addEventListener('hashchange', showSection);
+  showSection();
 
   // ── Часы (Оренбург, UTC+5) ──
   function tick() {

@@ -178,12 +178,19 @@
 <link rel="stylesheet" href="/player-disc.css?v=2a00dc7f40">
 <script defer src="/disc-view.js?v=935b4eefcf"></script>
 <link rel="stylesheet" href="/site-motion.css?v=48ff53af51">
+<link rel="stylesheet" href="/site-nav.css">
+<script src="/site-settings.js" defer></script>
 </head>
 <body>
 
 <header>
   <div class="wrap">
-    <a class="back" href="/">← на главную</a>
+    <nav class="site-links" aria-label="Разделы сайта">
+      <a href="/" data-section="home">Главная</a>
+      <a href="/#about" data-section="about">О себе</a>
+      <a href="/#guest" data-section="guest">Гостевая</a>
+      <a href="/music" data-section="music" aria-current="page">Музыка</a>
+    </nav>
     <span class="small">last.fm</span>
   </div>
 </header>
@@ -235,6 +242,7 @@
     <div class="artists" id="tracks"><div class="state">Загружаю…</div></div></section></div>
   </div>
 </main>
+<footer class="wrap"><label class="motion-setting"><input type="checkbox" id="quietMotion"> Уменьшить движение</label></footer>
 
 <script>
   function esc(s) {
