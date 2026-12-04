@@ -171,7 +171,8 @@
   #recent[hidden] ~ #shareActions { display: none; }
   #randomSong { margin: 16px 0; }
   #randomLink { color: var(--accent); overflow-wrap: anywhere; }
-  #shareTrack, #shuffleSong { padding: 10px 14px; min-height: 44px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer; }
+  #shareActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #shareTrack, #saveCard, #shuffleSong { padding: 10px 14px; min-height: 44px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer; }
   #shareStatus { color: var(--muted); font-size: 12px; }
   #listenLoading, #musicUnavailable { margin: 12px 0; color: var(--muted); }
   #musicUnavailable a { color: var(--accent); }
@@ -212,6 +213,7 @@
 
     <div id="shareActions">
       <button type="button" id="shareTrack">Поделиться треком</button>
+      <button type="button" id="saveCard">Сохранить карточку</button>
       <span role="status" id="shareStatus"></span>
     </div>
     <section id="history" hidden>
@@ -355,7 +357,27 @@
     }
   });
 
+  let displayedTrack;
+  const saveCard = document.getElementById('saveCard');
+  saveCard.addEventListener('click', async () => {
+    if (!displayedTrack?.title) return;
+    const track = displayedTrack;
+    const status = document.getElementById('shareStatus');
+    saveCard.disabled = true;
+    status.textContent = 'Готовлю PNG…';
+    try {
+      const { saveTrackCard } = await import('/track-card.js');
+      await saveTrackCard(track);
+      status.textContent = 'Карточка готова';
+    } catch {
+      status.textContent = 'Не удалось сохранить карточку. Попробуй ещё раз.';
+    } finally {
+      saveCard.disabled = false;
+    }
+  });
+
   function renderListen(track, savedAt = 0) {
+    displayedTrack = track;
     document.getElementById('listenLoading').hidden = true;
     const line = document.getElementById('recent');
     line.classList.toggle('is-playing', !!track.playing && !savedAt);
