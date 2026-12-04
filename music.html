@@ -168,12 +168,12 @@
   #history img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
   #history strong, #history small { display: block; overflow-wrap: anywhere; }
   #history small { color: var(--muted); }
-  #recent[hidden] + #shareActions { display: none; }
+  #recent[hidden] ~ #shareActions { display: none; }
   #randomSong { margin: 16px 0; }
   #randomLink { color: var(--accent); overflow-wrap: anywhere; }
   #shareTrack, #shuffleSong { padding: 10px 14px; min-height: 44px; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 12px; font: inherit; cursor: pointer; }
   #shareStatus { color: var(--muted); font-size: 12px; }
-  #musicUnavailable { margin: 12px 0; color: var(--muted); }
+  #listenLoading, #musicUnavailable { margin: 12px 0; color: var(--muted); }
   #musicUnavailable a { color: var(--accent); }
 </style>
 <link rel="stylesheet" href="/player-disc.css?v=2a00dc7f40">
@@ -200,6 +200,7 @@
     <h1 class="fade">Музыка<em>.</em></h1>
     <div class="sub fade">мой топ по числу прослушиваний</div>
 
+    <p id="listenLoading" role="status">Загружаю трек…</p>
     <p id="musicUnavailable" hidden>Музыка временно недоступна. <a href="https://www.last.fm/user/kkddoo">Открыть Last.fm ↗</a></p>
     <a class="sub" id="recent" target="_blank" rel="noopener" hidden>
       <div class="player-disc" aria-hidden="true"><i class="tonearm"></i><img id="recentCover" alt="" hidden></div>
@@ -354,13 +355,14 @@
     }
   });
 
-  function renderListen(track) {
+  function renderListen(track, savedAt = 0) {
+    document.getElementById('listenLoading').hidden = true;
     const line = document.getElementById('recent');
-    line.classList.toggle('is-playing', !!track.playing);
-    line.hidden = !track.title || (!track.playing && !track.playedAt);
+    line.classList.toggle('is-playing', !!track.playing && !savedAt);
+    line.hidden = !track.title || (!savedAt && !track.playing && !track.playedAt);
     document.getElementById('musicUnavailable').hidden = !line.hidden;
     if (line.hidden) return;
-    const when = track.playing ? 'Сейчас играет' :
+    const when = savedAt ? 'Последние данные · ' + new Date(savedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : track.playing ? 'Сейчас играет' :
       (track.cached ? 'Сохранено в истории · ' : 'Последнее прослушивание · ') + new Date(track.playedAt * 1000)
         .toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
     document.getElementById('recentWhen').textContent = when;
@@ -375,42 +377,46 @@
 
   function restoreListen() {
     try {
-      const saved = JSON.parse(sessionStorage.getItem('recent-listen'));
-      if (saved?.track?.title && Date.now() - saved.at < 20000) renderListen(saved.track);
-    } catch { /* Fetch normally on a first visit. */ }
+      const saved = JSON.parse(localStorage.getItem('recent-listen') || sessionStorage.getItem('recent-listen'));
+      if (!saved?.track?.title || Date.now() - saved.at >= 86400000) return;
+      renderListen(saved.track, Date.now() - saved.at >= 20000 ? saved.at : 0);
+      renderHistory(saved.track.history);
+    } catch { /* Storage is optional. */ }
+  }
+
+  function renderHistory(items = []) {
+    const history = document.getElementById('history');
+    recentSongs = items.map(t => t.artist + ' — ' + t.title);
+    updateChooser();
+    const rows = items.map(item => {
+      const row = document.createElement('li');
+      const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+      row.innerHTML = `<a href="${esc(item.url)}" target="_blank" rel="noopener">
+        <img alt="" loading="lazy" decoding="async" src="${esc(item.cover || '/track-art.svg')}">
+        <span><strong>${esc(item.title)}</strong><small>${esc(item.artist)} · ${esc(time)}</small></span></a>`;
+      const image = row.querySelector('img');
+      image.onerror = () => { image.onerror = null; image.src = "/track-art.svg"; };
+      return row;
+    });
+    history.querySelector('ol').replaceChildren(...rows);
+    history.hidden = !rows.length;
   }
 
   async function showRecent() {
-    const line = document.getElementById('recent');
     try {
       const response = await fetch('/api/nowplaying?history=1');
       if (!response.ok) throw new Error();
       const track = await response.json();
-      const history = document.getElementById('history');
-      recentSongs = (track.history || []).map(t => t.artist + ' — ' + t.title);
-      updateChooser();
-      const rows = (track.history || []).map(item => {
-        const row = document.createElement('li');
-        const time = new Date(item.playedAt * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
-        row.innerHTML = `<a href="${esc(item.url)}" target="_blank" rel="noopener">
-          <img alt="" src="${esc(item.cover || '/track-art.svg')}">
-          <span><strong>${esc(item.title)}</strong><small>${esc(item.artist)} · ${esc(time)}</small></span></a>`;
-        const image = row.querySelector('img');
-        image.onerror = () => { image.onerror = null; image.src = "/track-art.svg"; };
-        return row;
-      });
-      history.querySelector('ol').replaceChildren(...rows);
-      history.hidden = !rows.length;
       renderListen(track);
+      renderHistory(track.history);
       if (track.title) {
-        try {
-          const { history: previous, ...current } = track;
-          sessionStorage.setItem('recent-listen', JSON.stringify({ at: Date.now(), track: current }));
-        } catch { /* Storage is optional. */ }
+        try { localStorage.setItem('recent-listen', JSON.stringify({ at: Date.now(), track })); }
+        catch { /* Storage is optional. */ }
       }
     } catch {
-      line.hidden = true;
-      document.getElementById('musicUnavailable').hidden = false;
+      restoreListen();
+      document.getElementById('listenLoading').hidden = true;
+      document.getElementById('musicUnavailable').hidden = !document.getElementById('recent').hidden;
     }
   }
   async function loadHighlights() {
@@ -462,7 +468,7 @@
     document.head.append(script);
   });
   setInterval(showRecent, 30000);
-  load();
+  whenNear('.period', () => { if (!latestRequest) load(); });
 </script>
 
 <dialog id="discView" aria-label="Полноэкранная пластинка">
