@@ -487,7 +487,7 @@
   #musicUnavailable { margin: 12px 0; color: var(--muted); }
   #musicUnavailable a { color: var(--accent); }
 </style>
-<link rel="stylesheet" href="/player-disc.css?v=f483b32a90">
+<link rel="stylesheet" href="/player-disc.css?v=6fc35bf8b3">
 <script defer src="/disc-view.js"></script>
 </head>
 <body>
@@ -518,7 +518,7 @@
       <div class="side">
       <p id="musicUnavailable" hidden>Музыка временно недоступна. <a href="https://www.last.fm/user/kkddoo">Открыть Last.fm ↗</a></p>
       <a class="nowplaying" id="nowplaying" target="_blank" rel="noopener">
-        <div class="player-disc" aria-hidden="true"><img class="np-cover" id="npCover" alt=""></div>
+        <div class="player-disc" aria-hidden="true"><i class="tonearm"></i><img class="np-cover" id="npCover" alt=""></div>
         <div class="eq"><i></i><i></i><i></i><i></i></div>
         <div class="np-info">
           <div class="np-label" id="npLabel">Сейчас слушаю</div>
@@ -743,7 +743,7 @@
 
 <dialog id="discView" aria-label="Полноэкранная пластинка">
   <form method="dialog"><button autofocus>Закрыть ×</button></form>
-  <div class="player-disc"><img alt=""></div>
+  <div class="deck"><div class="player-disc"><i class="tonearm" aria-hidden="true"></i><img alt=""></div></div>
   <p></p>
 </dialog>
 </body>

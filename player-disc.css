@@ -70,10 +70,10 @@
 #recent[hidden] + .disc-expand, #nowplaying:not(.on) + .disc-expand { display: none; }
 #discView::backdrop { background: #101715; }
 #discView { position: fixed; inset: 0; box-sizing: border-box; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0;
-  border: 0; background: #101715; color: var(--text); padding: 24px; text-align: center; }
+  border: 0; background: radial-gradient(ellipse at 50% 44%, #20352b, #101715 67%); color: var(--text); padding: 24px; text-align: center; }
 #discView[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vmin; }
 #discView form { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
-#discView .player-disc { width: min(72vw,55svh); }
+#discView .player-disc { width: min(59vw, 44svh); }
 #discView p { max-width: 90%; overflow-wrap: anywhere; }
 .extra { margin: 24px 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; }
 .extra h2 { font-size: 18px; }
@@ -81,3 +81,33 @@
 #albumGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin-top: 12px; }
 #albumGrid button { padding: 0; overflow: hidden; }
 #albumGrid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+.tonearm {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  left: 90%;
+  top: 6%;
+  height: 43%;
+  width: max(2px, 1.7%);
+  border-radius: 4px;
+  background: linear-gradient(90deg, #567466, #b4c9bb 47%, #53675b);
+  box-shadow: 1px 2px 3px #09100d88;
+  transform-origin: 50% 0;
+  transform: rotate(-9deg);
+}
+.tonearm::before, .tonearm::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); }
+.tonearm::before {
+  top: -4%; width: 340%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #92a99a 20%, #33483d 22% 56%, #6f887a 58%);
+}
+.tonearm::after { bottom: -6%; width: 180%; height: 18%; border-radius: 2px; background: #98bda9; }
+:is(#nowplaying.on:not(.idle), #recent.is-playing, #discView.is-playing) .tonearm { transform: rotate(17deg); }
+@media (prefers-reduced-motion: no-preference) { .tonearm { transition: transform .65s ease; } }
+.deck {
+  display: grid; place-items: center; padding: min(7vw, 5svh);
+  border: 1px solid #40564a; border-radius: 22px;
+  background: linear-gradient(145deg, #28392f, #15201a);
+  box-shadow: inset 0 1px #99c3a920, 0 12px 28px #070e0b66;
+}
+#discView p { font-size: clamp(16px, 3vw, 27px); line-height: 1.4; }
