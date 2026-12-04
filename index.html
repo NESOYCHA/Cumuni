@@ -488,10 +488,9 @@
   #musicUnavailable a { color: var(--accent); }
 </style>
 <link rel="stylesheet" href="/player-disc.css?v=2a00dc7f40">
-<script defer src="/disc-view.js?v=935b4eefcf"></script>
+<script defer src="/disc-view.js?v=4b54f9a7ae"></script>
 <link rel="stylesheet" href="/site-motion.css?v=48ff53af51">
 <link rel="stylesheet" href="/site-nav.css">
-<script src="/site-settings.js" defer></script>
 </head>
 <body>
 
@@ -593,7 +592,7 @@
 
 <footer>
   <div class="wrap">
-    <span class="small">© 2026</span><label class="motion-setting"><input type="checkbox" id="quietMotion"> Уменьшить движение</label>
+    <span class="small">© 2026</span>
   </div>
 </footer>
 
@@ -737,8 +736,6 @@
       updateStatus();
     }
   }
-  updateNowPlaying();
-  setInterval(updateNowPlaying, 30000);
 </script>
 
 <dialog id="discView" aria-label="Полноэкранная пластинка">
